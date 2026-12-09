@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chris Burr
+Date: Wed, 9 Dec 2026 06:07:43 +0100
+Subject: [PATCH] Do not require ROOT to build the libraries
+
+Only the test and validation executables use ROOT, and both directories
+look it up themselves (QUIETly). Requiring it at the top level makes ROOT
+a build dependency of every HepMC3 build of EvtGen.
+---
+ cmake/Modules/EvtGenExternalDependencies.cmake | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/cmake/Modules/EvtGenExternalDependencies.cmake b/cmake/Modules/EvtGenExternalDependencies.cmake
+index 1324df4..9851f41 100644
+--- a/cmake/Modules/EvtGenExternalDependencies.cmake
++++ b/cmake/Modules/EvtGenExternalDependencies.cmake
+@@ -32,7 +32,6 @@ set(SHERPA_ROOT_DIR "${CMAKE_INSTALL_PREFIX}" CACHE PATH "Location of Sherpa ins
+ # The components we search for in the external generators depend on the version
+ # of HepMC we're working with
+ if(EVTGEN_HEPMC3)
+-    find_package(ROOT REQUIRED)
+     find_package(HepMC3 REQUIRED PATHS ${HEPMC3_ROOT_DIR})
+     if(EVTGEN_PHOTOS)
+         # From version 3.64 Photos has HepMC3 support

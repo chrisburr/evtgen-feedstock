@@ -2,19 +2,24 @@ schema_version: 1
 
 context:
   name: evtgen
-  version: 2.02.03
+  version: 3.1.0
+  # 3.1.0 -> R03-01-00
+  tag: R0${{ version | replace(".", "-0") }}
 
 package:
   name: ${{ name|lower }}
-  version: ${{ version|replace(".0", ".") }}
+  version: ${{ version }}
 
 source:
-  url: "https://evtgen.hepforge.org/downloads?f=EvtGen-0${{ version }}.tar.gz"
-  file_name: EvtGen-0${{ version }}.tar.gz
-  sha256: b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0
+  url: https://gitlab.cern.ch/evtgen/evtgen/-/archive/${{ tag }}/evtgen-${{ tag }}.tar.gz
+  sha256: 91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad
+  patches:
+    # ROOT is only used by the test and validation executables, which look it up themselves.
+    # Not yet sent upstream (https://gitlab.cern.ch/evtgen/evtgen).
+    - patches/0001-Do-not-require-ROOT-to-build-the-libraries.patch
 
 build:
-  number: 1
+  number: 0
   skip: win
 
 requirements:
@@ -23,7 +28,7 @@ requirements:
     - ${{ compiler('cxx') }}
     - ${{ stdlib('c') }}
     - cmake
-    - make
+    - ninja
   host:
     - pythia8
     - hepmc3
@@ -40,6 +45,8 @@ tests:
         then: test -f $PREFIX/lib/libEvtGen$SHLIB_EXT
       - if: unix
         then: test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT
+      - test -f $PREFIX/share/EvtGen/DECAY.DEC
+      - test -f $PREFIX/share/EvtGen/cmake/EvtGenConfig.cmake
 
 about:
   license: GPL-3.0-or-later
@@ -54,7 +61,7 @@ about:
     taking into account angular and time-dependent correlations which allows
     for the simulation of CP-violating processes.
   homepage: https://evtgen.hepforge.org/
-  repository: https://phab.hepforge.org/source/evtgen/
+  repository: https://gitlab.cern.ch/evtgen/evtgen
   documentation: https://evtgen.hepforge.org/doc/
 
 extra:

@@ -1,23 +1,15 @@
 #!/usr/bin/env bash
+set -euxo pipefail
 
-tar xvf EvtGen-*.tar.gz
-cd EvtGen/
-
-mkdir build && cd build
-
-cmake \
+cmake ${CMAKE_ARGS} -S . -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
     -DEVTGEN_HEPMC3=ON \
     -DEVTGEN_PYTHIA=ON \
     -DEVTGEN_PHOTOS=ON \
-    -DEVTGEN_TAUOLA=ON \
-    ../R0*/
-
-cmake --build . --target install "-j${CPU_COUNT}"
-
-# Put the license into a more predictable location
-cp ../R0*/COPYING $SRC_DIR/COPYING
+    -DEVTGEN_TAUOLA=ON
+cmake --build build --target install
 
 # Add the post activate/deactivate scripts
 mkdir -p "${PREFIX}/etc/conda/activate.d"
